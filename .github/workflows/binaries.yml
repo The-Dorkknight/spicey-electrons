@@ -48,7 +48,7 @@ jobs:
         run: |
           SEP=":"; [ "${{ matrix.label }}" = "Windows" ] && SEP=";"
           ARGS=""
-          ARGS="$ARGS --collect-submodules spiceyelectrons --add-data spiceyelectrons${SEP}spiceyelectrons"
+          ARGS="$ARGS --collect-submodules spiceyelectrons --add-data src/spiceyelectrons${SEP}spiceyelectrons"
           for d in assets static data templates icons images; do [ -d "$d" ] && ARGS="$ARGS --add-data $d${SEP}$d"; done
           mkdir -p dist-out
           if [ "${{ matrix.label }}" = "Mac" ]; then

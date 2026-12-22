@@ -66,6 +66,15 @@ def test_published_folder_is_current():
     assert build_site.stale() == []
 
 
+def test_github_pages_serves_docs_like_solotrace():
+    """A workflow that deploys to Pages makes Repo Pegboard pick the "GitHub Actions" setting; we want the plain branch one."""
+    flows = os.path.join(ROOT, ".github", "workflows")
+    for f in os.listdir(flows):
+        assert "actions/deploy-pages" not in open(os.path.join(flows, f), encoding="utf-8").read(), f
+    for f in ("index.html", ".nojekyll"):
+        assert os.path.isfile(os.path.join(ROOT, "docs", f))
+
+
 def test_nothing_missing_under_the_github_address(page):
     page.evaluate(JS_RUN, circuit(0))
     assert page.bad == []

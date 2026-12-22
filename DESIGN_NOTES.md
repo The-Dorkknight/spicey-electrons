@@ -1,6 +1,6 @@
 # Design notes and research
 
-These are the research notes and decisions behind Spicey Electrons 0.4.1-wip (December 2026).
+These are the research notes and decisions behind Spicey Electrons 0.4.2-wip (December 2026).
 
 ## 1. The goal
 
@@ -193,3 +193,5 @@ Design rule: `src/` is the shared library and the only thing the download needs.
 ## Why the finished web version is stored in the repo
 
 First try (0.4.0): GitHub Actions fetched the engine, ran checks and built the site. One missing tool (ngspice) stopped the run, nothing was published, and the address gave a 404. SoloTrace, with its finished site in `docs/`, simply worked. So Spicey Electrons now does the same. Cost: about 6 MB more in the repo, once (the engine file only changes when its version does). Gain: no build on GitHub that can fail, and the files that were tested are the files that are published.
+
+0.4.1 kept a small workflow that only uploaded `docs/`. That failed too ("No artifacts named github-pages were found"), and its presence made Repo Pegboard choose the "GitHub Actions" setting. From 0.4.2 there is no publishing workflow: Settings > Pages > Deploy from a branch, `main`, `/docs`.

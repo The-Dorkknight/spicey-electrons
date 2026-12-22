@@ -3,6 +3,12 @@
 All notable changes are listed here. Versions follow [semantic versioning](https://semver.org/);
 `-wip` means work in progress. The build log per version is in [docs/HISTORY.md](docs/HISTORY.md).
 
+## 0.4.2-wip
+
+- **Web version publishes the same way as SoloTrace.** The repo's own publishing workflow (`pages.yml`) is gone. Repo Pegboard saw it and set GitHub Pages to "GitHub Actions", the route that kept failing. With only the finished site in `docs/`, the setting is "Deploy from a branch", `main`, `/docs`, and GitHub just shows the files.
+- Fixed Repo Pegboard's "Programs to download" workflow for this repo: it looked for the app in `spiceyelectrons/` instead of `src/spiceyelectrons/` and stopped.
+- A test fails if a Pages publishing workflow comes back or `docs/index.html` goes missing.
+
 ## 0.4.1-wip
 
 - **Fixed: the web version gave a 404 on github.io.** The publishing workflow ran a check that needs ngspice without installing ngspice, so it stopped before publishing anything. The finished web version is now kept in the repo (`docs/app/`, opened by `docs/index.html`), the same way SoloTrace does it, so GitHub has nothing to build. The workflow works with either Pages setting and says in plain words what to change if Pages is off or points at the wrong folder.

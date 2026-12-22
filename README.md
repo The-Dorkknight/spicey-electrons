@@ -1,4 +1,4 @@
-> **WORK IN PROGRESS: MANY FEATURES MAY BE BROKEN** · version 0.4.1-wip
+> **WORK IN PROGRESS: MANY FEATURES MAY BE BROKEN** · version 0.4.2-wip
 
 <p align="center"><img src="docs/images/artwork.webp" alt="Spicey Electrons: a flaming chilli pepper circled by glowing electron orbits" width="420"></p>
 

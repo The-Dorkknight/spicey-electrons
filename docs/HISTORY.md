@@ -2,6 +2,11 @@
 
 One entry per build, newest first. Written by `tools/history_log.py`.
 
+## v0.4.2-wip
+
+- Built: 2026-12-22 23:50
+- Change: `.github/workflows/pages.yml` removed (GitHub Pages serves `docs/` from the branch, like SoloTrace); path fixed in `.github/workflows/binaries.yml`
+
 ## v0.4.1-wip
 
 - Built: 2026-12-22 14:30
