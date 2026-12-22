@@ -72,6 +72,7 @@ def _close(a, b, rel=3e-4, absol=1e-9):
     return abs(a - b) <= absol + rel * max(abs(a), abs(b))
 
 
+@pytest.mark.skipif(runner.find_ngspice() is None, reason="ngspice not installed")
 def test_results_processing_matches(tmp_path):
     idx = json.load(open(f"{GOLD}/index.json"))
     slugs = [s for s, n in idx.items() if not n.startswith("FM bug")]       # the 700k-step case is covered by the browser tests

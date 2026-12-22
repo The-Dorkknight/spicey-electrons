@@ -1,6 +1,6 @@
 # Design notes and research
 
-These are the research notes and decisions behind Spicey Electrons 0.4.0-wip (November 2026).
+These are the research notes and decisions behind Spicey Electrons 0.4.1-wip (December 2026).
 
 ## 1. The goal
 
@@ -189,3 +189,7 @@ the 2-minute limit cover the unusual cases.
 ## Why the downloaded app is the fallback, not the web version
 
 Design rule: `src/` is the shared library and the only thing the download needs. `site/` depends on `src/`; `src/` never depends on `site/`. If the web side breaks, is deleted or changes, the download is unaffected. Tests enforce it (git shows no change under `src/` after a web build; the original files never mention `site/`).
+
+## Why the finished web version is stored in the repo
+
+First try (0.4.0): GitHub Actions fetched the engine, ran checks and built the site. One missing tool (ngspice) stopped the run, nothing was published, and the address gave a 404. SoloTrace, with its finished site in `docs/`, simply worked. So Spicey Electrons now does the same. Cost: about 6 MB more in the repo, once (the engine file only changes when its version does). Gain: no build on GitHub that can fail, and the files that were tested are the files that are published.

@@ -2,6 +2,11 @@
 
 One entry per build, newest first. Written by `tools/history_log.py`.
 
+## v0.4.1-wip
+
+- Built: 2026-12-22 14:30
+- Change: web version published from `docs/app/` instead of being built on GitHub (fixes the 404); `site/build_site.py`, `.github/workflows/pages.yml` and `tests/test_site_browser.py` reworked
+
 ## v0.4.0-wip
 
 - Built: 2026-11-19 11:03

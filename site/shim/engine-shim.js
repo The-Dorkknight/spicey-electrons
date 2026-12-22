@@ -130,7 +130,7 @@
     d.id = "webBanner"; d.setAttribute("role", "note");
     d.innerHTML = '<span class="wbText">🌐 <b>Web version</b> - it runs on your own computer, inside your browser, and nothing is sent anywhere. ' +
       'Very fast <b>radio-frequency (RF)</b> circuits, like the FM bug, are <b>probably very slow here</b>. ' +
-      'For full speed, <a href="' + REPO + '/releases/latest" target="_blank" rel="noopener">download the full app</a> and run it from the repo.</span>' +
+      'For full speed, <a href="' + REPO + '/archive/refs/heads/main.zip" target="_blank" rel="noopener">download the full app</a>, unzip it and double-click the launcher.</span>' +
       '<label class="wbForce"><input type="checkbox" id="forceSlow"> let me try slow ones anyway</label>' +
       '<button id="wbClose" title="Hide this bar" aria-label="Hide this bar">×</button>';
     document.body.insertBefore(d, document.body.firstChild);

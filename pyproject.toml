@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "spicey-electrons"
-version = "0.4.0.dev0"  # 0.4.0-wip (pip needs PEP 440 spelling)
+version = "0.4.1.dev0"  # 0.4.1-wip (pip needs PEP 440 spelling)
 description = "A beginner-friendly circuit simulator with a real SPICE (ngspice) engine underneath"
 readme = "README.md"
 requires-python = ">=3.8"

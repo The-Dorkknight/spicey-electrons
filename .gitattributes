@@ -5,3 +5,4 @@
 *.webp binary
 *.png binary
 *.pdf binary
+docs/app/shim/engine/* -text -diff linguist-vendored

@@ -1,9 +1,12 @@
-# Publishes the WEB VERSION to GitHub Pages. The original app in src/ is not touched by this.
+# Publishes the docs/ folder (docs/index.html opens the web version in docs/app/). Nothing is built here, so there is
+# nothing to go wrong: the finished site is already in the repo, the same way SoloTrace does it.
+# Works with either setting under Settings > Pages > Source:
+#   "Deploy from a branch" (main, /docs) - GitHub publishes docs/ by itself and this workflow just says so;
+#   "GitHub Actions"                     - this workflow publishes docs/.
 name: Web version (GitHub Pages)
 on:
   push:
     branches: [main]
-    paths: ["src/**", "site/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,26 +16,35 @@ concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
-  build:
+  check:
     runs-on: ubuntu-latest
+    outputs:
+      mode: ${{ steps.p.outputs.mode }}
+    steps:
+      - id: p
+        name: How is Pages set up?
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          if ! INFO=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq '.build_type + " " + .source.branch + " " + .source.path'); then
+            echo "::error::GitHub Pages looks switched off, so the web address gives a 404. Go to Settings > Pages, choose Deploy from a branch, main, /docs, Save."
+            exit 1
+          fi
+          echo "Pages: $INFO"
+          case "$INFO" in
+            workflow*)          echo "mode=workflow" >> "$GITHUB_OUTPUT" ;;
+            "legacy main /docs") echo "GitHub publishes docs/ itself; nothing to do." ;;
+            *) echo "::error::Pages publishes the wrong place ($INFO). Go to Settings > Pages and choose branch main, folder /docs."; exit 1 ;;
+          esac
+  deploy:
+    needs: check
+    if: needs.check.outputs.mode == 'workflow'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
-      - uses: actions/setup-node@v4
-        with: { node-version: "20" }
-      - name: Fetch the simulator engine (MIT, not stored in the repo)
-        run: cd site && npm install --no-save eecircuit-engine@1.9.0
-      - name: Check the JS port still matches the Python app
-        run: pip install pytest && python -m pytest tests/test_site_golden.py -q
-      - name: Build
-        run: python site/build_site.py
       - uses: actions/upload-pages-artifact@v3
-        with: { path: site/dist }
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
-    steps:
+        with: { path: docs }
       - id: d
         uses: actions/deploy-pages@v4

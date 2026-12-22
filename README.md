@@ -1,4 +1,4 @@
-> **WORK IN PROGRESS: MANY FEATURES MAY BE BROKEN** · version 0.4.0-wip
+> **WORK IN PROGRESS: MANY FEATURES MAY BE BROKEN** · version 0.4.1-wip
 
 <p align="center"><img src="docs/images/artwork.webp" alt="Spicey Electrons: a flaming chilli pepper circled by glowing electron orbits" width="420"></p>
 
@@ -71,7 +71,7 @@ You need **Python 3.8 or newer** (no extra Python packages) and **ngspice** (the
 
 ### No install: the web version
 
-If your computer cannot run the download, open the web version (GitHub Pages for this repo, once enabled) in any modern browser. It runs the simulator inside your browser, on your own computer, and sends nothing anywhere. It is **slower** than the download: ordinary circuits take a few seconds, but very fast radio-frequency (RF) circuits like the FM bug are **probably very slow, or refused**. For full speed, download this repo and use the launcher for your system. The download never depends on the web version, so it works whatever happens to the web side.
+If your computer cannot run the download, open **[the-dorkknight.github.io/spicey-electrons](https://the-dorkknight.github.io/spicey-electrons/)** in a modern browser. It runs the simulator inside your browser, on your own computer, and sends nothing anywhere. It is **slower** than the download: ordinary circuits take a few seconds, but very fast radio-frequency (RF) circuits like the FM bug are **probably very slow, or refused**. For full speed, download this repo and use the launcher for your system. The download never depends on the web version, so it works whatever happens to the web side.
 
 ## How to use it
 

@@ -1,6 +1,10 @@
 # Required Notice: Copyright Matthew Armstrong (https://github.com/The-Dorkknight)
 # Licensed under the PolyForm Noncommercial License 1.0.0. No warranty.
-"""Build the web version (the page you can host on GitHub Pages) into site/dist/.
+"""Build the web version into docs/app/, the folder GitHub Pages publishes (docs/index.html opens it).
+
+    python3 site/build_site.py            rebuild docs/app (run this after changing src/ or site/, then commit)
+    python3 site/build_site.py --check    only say whether docs/app is up to date
+    python3 site/build_site.py --data-only
 
 The ORIGINAL app (src/spiceyelectrons/web/) is never changed by this: we copy its files and add a
 small shim that answers the page's /api/... calls inside the browser instead of from the Python helper.
@@ -11,6 +15,7 @@ import os
 import re
 import shutil
 import sys
+import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -34,22 +39,29 @@ def write_data(path=DATA_JS):
 
 
 WEB = os.path.join(ROOT, "src", "spiceyelectrons", "web")
-DIST = os.path.join(HERE, "dist")
+DIST = os.path.join(ROOT, "docs", "app")
 SHIM_FILES = ["engine-shim.js", "worker.js", "netlist.js", "results.js", "pyfmt.js", "units.js", "data.generated.js", "site.css"]
 
 
+ENGINE, ENGINE_LIC = "eecircuit-engine.mjs", "LICENSE-eecircuit-engine.txt"
+
+
 def find_engine(engine_dir=None):
-    """Folder holding eecircuit-engine.mjs (+ its licence). Installed by `npm install eecircuit-engine` at deploy time."""
-    for d in [engine_dir, os.environ.get("EEC_DIR"), os.path.join(HERE, "node_modules", "eecircuit-engine"),
-              "/tmp/eec/node_modules/eecircuit-engine"]:
-        if d and os.path.exists(os.path.join(d, "dist", "eecircuit-engine.mjs")):
-            return d
-    raise SystemExit("eecircuit-engine not found. Run: cd site && npm install eecircuit-engine@1.9.0")
+    """(engine file, licence file). The copy committed in docs/app is used, so no npm or internet is needed.
+    To move to a newer engine: cd site && npm install --no-save eecircuit-engine@<version>, then pass its folder."""
+    if engine_dir:
+        found = os.path.join(engine_dir, "dist", ENGINE), os.path.join(engine_dir, "LICENSE")
+    else:
+        d = os.path.join(DIST, "shim", "engine")
+        found = os.path.join(d, ENGINE), os.path.join(d, ENGINE_LIC)
+    if not all(os.path.isfile(f) for f in found):
+        raise SystemExit("eecircuit-engine not found (looked for %s and %s)" % found)
+    return found
 
 
 def build(dist=DIST, engine_dir=None):
     """Copy the ORIGINAL web files (read only) into dist, add the shim + yellow bar + engine. src/ is never written."""
-    eng = find_engine(engine_dir)
+    engine, licence = [open(f, "rb").read() for f in find_engine(engine_dir)]     # read first: dist may hold them
     write_data()
     if os.path.isdir(dist):
         shutil.rmtree(dist)
@@ -58,11 +70,9 @@ def build(dist=DIST, engine_dir=None):
     os.makedirs(os.path.join(sh, "engine"))
     for f in SHIM_FILES:
         shutil.copy(os.path.join(SHIM, f), sh)
-    shutil.copy(os.path.join(eng, "dist", "eecircuit-engine.mjs"), os.path.join(sh, "engine"))
-    lic = os.path.join(eng, "LICENSE")
-    with open(os.path.join(sh, "engine", "LICENSE-eecircuit-engine.txt"), "w", encoding="utf-8") as o:
-        o.write(open(lic, encoding="utf-8").read() if os.path.exists(lic) else
-                "eecircuit-engine (MIT licence), https://github.com/eelab-dev/EEcircuit-engine - ngspice compiled to WebAssembly.\n")
+    for name, data in ((ENGINE, engine), (ENGINE_LIC, licence)):
+        with open(os.path.join(sh, "engine", name), "wb") as o:
+            o.write(data)
     idx = os.path.join(dist, "index.html")
     h = open(idx, encoding="utf-8").read()
     if "app.js" not in h:
@@ -72,12 +82,33 @@ def build(dist=DIST, engine_dir=None):
     if "engine-shim.js" not in h:
         raise SystemExit("could not inject the shim before app.js - update site/build_site.py")
     open(idx, "w", encoding="utf-8").write(h)
-    open(os.path.join(dist, ".nojekyll"), "w").close()
     return dist
+
+
+def _files(root):
+    out = {}
+    for d, _, names in os.walk(root):
+        for n in names:
+            p = os.path.join(d, n)
+            out[os.path.relpath(p, root).replace(os.sep, "/")] = open(p, "rb").read().replace(b"\r\n", b"\n")
+    return out
+
+
+def stale():
+    """Names of files in docs/app that no longer match src/ and site/ (an empty list = up to date)."""
+    with tempfile.TemporaryDirectory() as t:
+        want = _files(build(os.path.join(t, "app")))
+    have = _files(DIST)
+    return sorted(k for k in set(want) | set(have) if want.get(k) != have.get(k))
 
 
 if __name__ == "__main__":
     if "--data-only" in sys.argv:
         print("wrote", write_data())
+    elif "--check" in sys.argv:
+        bad = stale()
+        if bad:
+            raise SystemExit("docs/app is out of date (%s). Run: python3 site/build_site.py" % ", ".join(bad))
+        print("docs/app is up to date")
     else:
         print("built", build(engine_dir=sys.argv[1] if len(sys.argv) > 1 else None))

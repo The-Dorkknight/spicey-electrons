@@ -1,6 +1,6 @@
 # Required Notice: Copyright Matthew Armstrong (https://github.com/The-Dorkknight)
 # Licensed under the PolyForm Noncommercial License 1.0.0. No warranty.
-"""Real-browser tests of the WEB VERSION (site/dist). Skipped when Playwright, Chromium or the engine is missing."""
+"""Real-browser tests of the WEB VERSION (docs/app). Skipped when Playwright, Chromium or the engine is missing."""
 import functools, http.server, json, os, subprocess, sys, threading
 import pytest
 
@@ -20,24 +20,31 @@ JS_RUN = """async (c) => {
 }"""
 
 
+class GitHubPages(http.server.SimpleHTTPRequestHandler):
+    """Serves docs/ under /spicey-electrons/ and nothing else, like github.io does for a project page."""
+    def translate_path(self, path):
+        pre = "/spicey-electrons/"
+        return super().translate_path("/" + path[len(pre):] if path.startswith(pre) else "/no-such-file")
+
+    def log_message(self, *a):
+        pass
+
+
 @pytest.fixture(scope="module")
 def page():
-    import build_site
-    try:
-        dist = build_site.build()
-    except SystemExit as e:
-        pytest.skip(str(e))
-    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=dist)
-    handler.log_message = lambda *a, **k: None
-    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(GitHubPages, directory=os.path.join(ROOT, "docs")))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     with pw.sync_playwright() as p:
         try:
-            b = p.chromium.launch()
+            b = p.chromium.launch(executable_path=os.environ.get("SE_CHROME"))
         except Exception as e:
             pytest.skip("no chromium: %s" % e)
         pg = b.new_page()
-        pg.goto("http://127.0.0.1:%d/" % srv.server_address[1])
+        pg.bad = []
+        pg.on("response", lambda r: pg.bad.append((r.status, r.url)) if r.status >= 400 else None)
+        pg.on("pageerror", lambda e: pg.bad.append(str(e)))
+        pg.goto("http://127.0.0.1:%d/spicey-electrons/" % srv.server_address[1])
+        pg.wait_for_url("**/spicey-electrons/app/")
         yield pg
         b.close()
     srv.shutdown()
@@ -52,6 +59,16 @@ def test_banner_and_info(page):
     assert "github.com/The-Dorkknight/spicey-electrons" in page.inner_html("#webBanner")
     info = page.evaluate("fetch('/api/info').then(r=>r.json())")
     assert info["ngspice"] and info["parts"]
+
+
+def test_published_folder_is_current():
+    import build_site
+    assert build_site.stale() == []
+
+
+def test_nothing_missing_under_the_github_address(page):
+    page.evaluate(JS_RUN, circuit(0))
+    assert page.bad == []
 
 
 def test_simple_examples_run(page):

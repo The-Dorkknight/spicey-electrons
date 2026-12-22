@@ -3,6 +3,12 @@
 All notable changes are listed here. Versions follow [semantic versioning](https://semver.org/);
 `-wip` means work in progress. The build log per version is in [docs/HISTORY.md](docs/HISTORY.md).
 
+## 0.4.1-wip
+
+- **Fixed: the web version gave a 404 on github.io.** The publishing workflow ran a check that needs ngspice without installing ngspice, so it stopped before publishing anything. The finished web version is now kept in the repo (`docs/app/`, opened by `docs/index.html`), the same way SoloTrace does it, so GitHub has nothing to build. The workflow works with either Pages setting and says in plain words what to change if Pages is off or points at the wrong folder.
+- The yellow bar's download link now gets the repo zip directly (there is no GitHub Release yet for it to point at).
+- Tests load the web version from a stand-in for the github.io address and fail if any file is missing or if `docs/app/` is older than the source.
+
 ## 0.4.0-wip
 
 - **Credit:** the app footer, the workbook cover and last page, and the README now say it is made by Matthew Armstrong (The-Dorkknight).

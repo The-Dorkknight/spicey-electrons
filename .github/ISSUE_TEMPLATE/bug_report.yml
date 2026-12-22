@@ -6,7 +6,7 @@ body:
     id: version
     attributes:
       label: Version
-      description: Shown at the bottom right of the window, e.g. "Spicey Electrons v0.4.0-wip · Built 2026-11-18 14:12"
+      description: Shown at the bottom right of the window, e.g. "Spicey Electrons v0.4.1-wip · Built 2026-11-18 14:12"
     validations:
       required: true
   - type: input
